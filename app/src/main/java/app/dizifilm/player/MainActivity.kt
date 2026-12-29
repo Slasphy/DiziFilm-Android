@@ -1,4 +1,4 @@
-package com.slasphy.dizifilm
+package app.dizifilm.player
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -99,20 +99,18 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            allowFileAccess = true
+            allowFileAccess = false
             allowContentAccess = true
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = false
             displayZoomControls = false
-            setSupportMultipleWindows(false) // Block ad popups cleanly
+            setSupportMultipleWindows(false)
             javaScriptCanOpenWindowsAutomatically = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             cacheMode = WebSettings.LOAD_DEFAULT
-            // Clean Chrome Mobile UA so video players serve HD streams smoothly
             userAgentString = userAgentString.replace("; wv", "")
         }
-        // Keep cookies/localStorage intact while ensuring fresh web UI updates load immediately
         webView.clearCache(false)
 
         webView.webViewClient = object : WebViewClient() {
@@ -121,14 +119,11 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest?
             ): Boolean {
                 val url = request?.url?.toString() ?: return false
-                // Block non-http intents & suspicious ad pop-redirects on top-level frame
-                if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                if (!url.startsWith("https://")) {
                     return true
                 }
                 val host = request.url.host?.lowercase() ?: ""
-                val isMainFrame = request.isForMainFrame
-                if (isMainFrame && host != "dizifilm.averoncognis.workers.dev") {
-                    // Prevent third-party embeds from hijacking the main app frame with ad redirects
+                if (request.isForMainFrame && host != "dizifilm.averoncognis.workers.dev") {
                     return true
                 }
                 return false
