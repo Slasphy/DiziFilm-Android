@@ -46,7 +46,7 @@ jobs:
 
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
           ALIGNED_APK="DiziFilm-aligned.apk"
-          SIGNED_APK="DiziFilm-v1.0.3.apk"
+          SIGNED_APK="DiziFilm-v1.0.4.apk"
 
           "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" sign \
@@ -64,17 +64,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DiziFilm-APK
-          path: DiziFilm-v1.0.3.apk
+          path: DiziFilm-v1.0.4.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.3"
+          TAG="v1.0.4"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" DiziFilm-v1.0.3.apk --clobber
+            gh release upload "$TAG" DiziFilm-v1.0.4.apk --clobber
           else
-            gh release create "$TAG" DiziFilm-v1.0.3.apk \
-              --title "DiziFilm v1.0.3" \
-              --notes "DiziFilm v1.0.3 — Modern SVG kontrol çubuğu, animasyonlu Bölüm Seç (Sezon/Bölüm) paneli, APK çevrimdışı İndirilenler sekmesi, otomatik Türkçe (.SRT) altyazı indirme ve çevrimdışı altyazılı video oynatıcı."
+            gh release create "$TAG" DiziFilm-v1.0.4.apk \
+              --title "DiziFilm v1.0.4" \
+              --notes "DiziFilm v1.0.4 — Ağ düzeyinde reklam, yönlendirme ve müstehcen içerik kalkanı (EXE + APK), temizlenmiş HD oynatıcı listesi (MultiEmbed/2Embed/VidSrc.su kaldırıldı, VidSrc PM ve VidSrc TO eklendi), çevrimdışı İndirilenler ve animasyonlu Bölüm Seç."
           fi

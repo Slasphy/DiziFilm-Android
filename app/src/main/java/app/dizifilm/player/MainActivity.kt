@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.Message
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -23,6 +24,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -141,6 +143,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class NativeBridge {
+        @JavascriptInterface
+        fun isShieldActive(): Boolean = true
+
         @JavascriptInterface
         fun openDownloads() {
             runOnUiThread { showDownloadsScreen() }
@@ -261,14 +266,29 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val uri = request?.url ?: return null
+                if (AdShield.shouldBlockUri(uri)) {
+                    return AdShield.emptyBlockedResponse()
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
                 request: WebResourceRequest?
             ): Boolean {
-                val url = request?.url?.toString() ?: return false
+                val uri = request?.url ?: return false
+                val url = uri.toString()
                 if (!url.startsWith("https://")) return true
-                val host = request.url.host?.lowercase() ?: ""
-                if (request.isForMainFrame && host != "dizifilm.averoncognis.workers.dev") {
+                val host = uri.host?.lowercase() ?: ""
+                if (request.isForMainFrame && host != AdShield.APP_HOST) {
+                    return true
+                }
+                if (AdShield.shouldBlockUri(uri)) {
                     return true
                 }
                 return false
@@ -292,6 +312,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onCreateWindow(
+                view: WebView?,
+                isDialog: Boolean,
+                isUserGesture: Boolean,
+                resultMsg: Message?
+            ): Boolean {
+                return false
+            }
+
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 if (newProgress in 1..99) {
                     loadingProgress.visibility = View.VISIBLE
