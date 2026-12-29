@@ -7,52 +7,22 @@ import java.io.ByteArrayInputStream
 object AdShield {
     const val APP_HOST = "dizifilm.averoncognis.workers.dev"
 
-    private val whitelistedHosts = arrayOf(
-        APP_HOST,
-        "vidapi.ru",
-        "vaplayer.ru",
-        "vidapi.cloud",
-        "vidsrc.pm",
-        "vidsrc.to",
-        "vidsrc.me",
-        "vidsrc.sh",
-        "vidprime.top",
-        "vidlink.pro",
-        "cdn.jsdelivr.net",
-        "cdnjs.cloudflare.com",
-        "fonts.googleapis.com",
-        "fonts.gstatic.com",
-        "image.tmdb.org",
-        "api.themoviedb.org",
-        "m.media-amazon.com",
-        "images-na.ssl-images-amazon.com",
-        "rest.opensubtitles.org",
-        "opensubtitles-v3.strem.io",
-        "v3-cinemeta.strem.io",
-        "cdn.jwplayer.com"
-    )
-
+    // Strict domain-only blocklist for known ad, popunder, adult/cam, and betting networks.
+    // Never interferes with video players, HLS/WASM streams, or rotating video CDNs.
     private val blockedDomains = arrayOf(
-        // Popunder, Ad Networks & Trackers
-        "adsco.re", "360yield.com", "adform.net", "doubleclick.net", "googlesyndication.com",
-        "googleadservices.com", "googletagmanager.com", "google-analytics.com", "clarity.ms",
-        "crwdcntrl.net", "bttrack.com", "cintnetworks.com", "turn.com", "dtssrv.com",
-        "dtscout.com", "dtsedge.com", "agkn.com", "lijit.com", "histats.com", "amung.us",
-        "llvpn.com", "alchemmauls.com", "tagivi.com", "ezoicanalytics.com", "gatekeeperconsent.com",
-        "parklogic.com", "popads.net", "popcash.net", "propellerads.com", "monetag.com",
-        "adsterra.com", "hilltopads.net", "hilltopads.com", "clickadu.com", "clickadilla.com",
-        "adcash.com", "admaven.com", "acscdn.com", "onclkds.com", "highperformanceformat.com",
+        // Popunder & Ad Networks
+        "popads.net", "popcash.net", "propellerads.com", "monetag.com", "adsterra.com",
+        "hilltopads.net", "hilltopads.com", "clickadu.com", "clickadilla.com", "adcash.com",
+        "admaven.com", "acscdn.com", "onclkds.com", "highperformanceformat.com",
         "profitablegate.com", "profitablecpmrate.com", "effectivegatecpm.com",
-        "effectiveperformanceformat.com", "taboola.com", "outbrain.com", "mgid.com",
-        "revcontent.com", "adskeeper.com", "adspyglass.com", "galaksion.com", "evadav.com",
-        "richpush.co", "zeropark.com", "bidgear.com", "adnxs.com", "adsrvr.org",
-        "pubmatic.com", "rubiconproject.com", "openx.net", "criteo.com", "criteo.net",
-        "casalemedia.com", "sharethrough.com", "smartadserver.com", "amazon-adsystem.com",
-        "mc.yandex.ru", "an.yandex.ru", "scorecardresearch.com", "quantserve.com",
-        "bidswitch.net", "pushwoosh.com", "onesignal.com", "vdo.ai", "spotxchange.com",
-        "springserve.com", "lkqd.net", "vidazoo.com", "connatix.com", "wpadmngr.com",
-        "betterbanner.org", "popmyads.com", "a-ads.com", "coinzilla.com", "bitmedia.io",
-        "analytics.yahoo.com", "c.bing.com",
+        "effectiveperformanceformat.com", "doubleclick.net", "googlesyndication.com",
+        "googleadservices.com", "adsco.re", "360yield.com", "adform.net", "taboola.com",
+        "outbrain.com", "mgid.com", "revcontent.com", "adskeeper.com", "adspyglass.com",
+        "galaksion.com", "evadav.com", "richpush.co", "zeropark.com", "bidgear.com",
+        "adnxs.com", "adsrvr.org", "pubmatic.com", "rubiconproject.com", "openx.net",
+        "criteo.com", "criteo.net", "casalemedia.com", "sharethrough.com", "smartadserver.com",
+        "amazon-adsystem.com", "an.yandex.ru", "wpadmngr.com", "betterbanner.org",
+        "popmyads.com", "alchemmauls.com", "tagivi.com", "llvpn.com", "parklogic.com",
 
         // Adult / Explicit / Cam Ad Networks & Sites
         "exoclick.com", "exosrv.com", "realsrv.com", "tsyndicate.com", "magsrv.com",
@@ -69,24 +39,6 @@ object AdShield {
         "bet365.com", "pin-up.bet", "parimatch.com", "roobet.com", "bc.game", "stake.com"
     )
 
-    private val blockedHostKeywords = arrayOf(
-        "porn", "xxx", "hentai", "escort", "sexcam", "livecam", "webcam", "nsfw",
-        "milf", "hookup", "erotic", "adultad", "camgirl", "stripchat", "chaturbate",
-        "bongacams", "jerkmate", "popunder", "popads", "adserver", "adnetwork",
-        "clicktracker", "casino", "jackpot", "roulette", "sportsbook", "bahis",
-        "kumar", "1xbet", "mostbet", "melbet", "pinup"
-    )
-
-    private val blockedPathPatterns = arrayOf(
-        "/popunder", "/adserver", "/vast.xml", "/vpaid", "/preroll", "/midroll",
-        "/pagead/", "/pop.js", "/popup.js", "/ad.js", "/ads.js", "/clicktracker",
-        "/adframe", "/adbanner", "/out.php?", "/go.php?", "/redirect.php?"
-    )
-
-    private val mediaExtensions = arrayOf(
-        ".m3u8", ".mp4", ".ts", ".m4s", ".vtt", ".srt", ".wasm", ".key", ".mpd", ".woff", ".woff2"
-    )
-
     fun shouldBlockUri(uri: Uri?): Boolean {
         if (uri == null) return false
         val scheme = uri.scheme?.lowercase() ?: return false
@@ -95,28 +47,10 @@ object AdShield {
         }
 
         val host = uri.host?.lowercase() ?: return false
-        if (host.isEmpty()) return false
-
-        for (allowed in whitelistedHosts) {
-            if (host == allowed || host.endsWith(".$allowed")) return false
-        }
+        if (host.isEmpty() || host == APP_HOST) return false
 
         for (blocked in blockedDomains) {
             if (host == blocked || host.endsWith(".$blocked")) return true
-        }
-
-        for (kw in blockedHostKeywords) {
-            if (host.contains(kw)) return true
-        }
-
-        val path = uri.path?.lowercase() ?: ""
-        for (ext in mediaExtensions) {
-            if (path.endsWith(ext)) return false
-        }
-
-        val pathAndQuery = (path + "?" + (uri.query?.lowercase() ?: ""))
-        for (pattern in blockedPathPatterns) {
-            if (pathAndQuery.contains(pattern)) return true
         }
 
         return false
