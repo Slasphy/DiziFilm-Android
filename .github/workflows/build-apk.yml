@@ -44,9 +44,12 @@ jobs:
             -keypass dizifilm123 \
             -dname "CN=DiziFilm, OU=App, O=DiziFilm, L=NA, S=NA, C=US"
 
+          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
           ALIGNED_APK="DiziFilm-aligned.apk"
-          SIGNED_APK="DiziFilm-v1.0.9.apk"
+          SIGNED_APK="DiziFilm-v${VERSION}.apk"
 
           "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" sign \
@@ -64,17 +67,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DiziFilm-APK
-          path: DiziFilm-v1.0.9.apk
+          path: DiziFilm-v${{ env.APP_VERSION }}.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.9"
+          TAG="v${{ env.APP_VERSION }}"
+          APK="DiziFilm-v${{ env.APP_VERSION }}.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" DiziFilm-v1.0.9.apk --clobber
+            gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" DiziFilm-v1.0.9.apk \
-              --title "DiziFilm v1.0.9" \
-              --notes "DiziFilm v1.0.9 — Stremio Eklenti (manifest.json) sistemi + P2P Torrent akış desteği: Masaüstü EXE içinde yerleşik MonoTorrent P2P->HTTP akış motoru, Web ve Android APK'da Stremio Service / TorrServe (127.0.0.1) köprüsü ve Magnet desteği."
+            gh release create "$TAG" "$APK" \
+              --title "DiziFilm ${TAG}" \
+              --notes "DiziFilm ${TAG} — Geliştirilmiş P2P akış motoru (canlı hız/eş/seeder durumu, Stremio HLSv2 GPU dönüştürücü desteği, akıllı H.264/HEVC sıralaması, kilitlenmesiz MonoTorrent Range akışı)."
           fi
