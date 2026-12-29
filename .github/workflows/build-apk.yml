@@ -48,7 +48,7 @@ jobs:
 
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
           ALIGNED_APK="DiziFilm-aligned.apk"
-          SIGNED_APK="DiziFilm-v1.0.0.apk"
+          SIGNED_APK="DiziFilm-v1.0.1.apk"
 
           "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" sign \
@@ -66,17 +66,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DiziFilm-APK
-          path: DiziFilm-v1.0.0.apk
+          path: DiziFilm-v1.0.1.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.0"
+          TAG="v1.0.1"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" DiziFilm-v1.0.0.apk --clobber
+            gh release upload "$TAG" DiziFilm-v1.0.1.apk --clobber
           else
-            gh release create "$TAG" DiziFilm-v1.0.0.apk \
-              --title "DiziFilm Android v1.0.0" \
-              --notes "DiziFilm Android uygulaması (v1.0.0) — Netflix tarzı arayüz, HD sunucular, tam ekran yatay video oynatma, pop-up koruması ve kalıcı favori/geçmiş desteği."
+            gh release create "$TAG" DiziFilm-v1.0.1.apk \
+              --title "DiziFilm Android v1.0.1" \
+              --notes "DiziFilm Android v1.0.1 — Son İzlenenler, Favorilerim ve Geçmiş sekmelerine tek tek silme özelliği, HD sunucular, altyazı senkron aracı ve anında güncel arayüz yenilemesi eklendi."
           fi

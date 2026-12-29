@@ -112,6 +112,8 @@ class MainActivity : AppCompatActivity() {
             // Clean Chrome Mobile UA so video players serve HD streams smoothly
             userAgentString = userAgentString.replace("; wv", "")
         }
+        // Keep cookies/localStorage intact while ensuring fresh web UI updates load immediately
+        webView.clearCache(false)
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
