@@ -9,6 +9,15 @@ object AdShield {
 
     private val whitelistedHosts = arrayOf(
         APP_HOST,
+        "vidapi.ru",
+        "vaplayer.ru",
+        "vidapi.cloud",
+        "vidsrc.pm",
+        "vidsrc.to",
+        "vidsrc.me",
+        "vidsrc.sh",
+        "vidprime.top",
+        "vidlink.pro",
         "cdn.jsdelivr.net",
         "cdnjs.cloudflare.com",
         "fonts.googleapis.com",
@@ -75,7 +84,7 @@ object AdShield {
     )
 
     private val mediaExtensions = arrayOf(
-        ".m3u8", ".mp4", ".ts", ".m4s", ".vtt", ".srt", ".woff", ".woff2"
+        ".m3u8", ".mp4", ".ts", ".m4s", ".vtt", ".srt", ".wasm", ".key", ".mpd", ".woff", ".woff2"
     )
 
     fun shouldBlockUri(uri: Uri?): Boolean {
