@@ -283,6 +283,20 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 val uri = request?.url ?: return false
                 val url = uri.toString()
+                if (url.startsWith("magnet:", ignoreCase = true)) {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    } catch (_: Exception) {
+                        runOnUiThread {
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Magnet bağlantısını açmak için TorrServe, Stremio veya VLC kurulu olmalıdır.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                    return true
+                }
                 if (!url.startsWith("https://")) return true
                 val host = uri.host?.lowercase() ?: ""
                 if (request.isForMainFrame && host != AdShield.APP_HOST) {

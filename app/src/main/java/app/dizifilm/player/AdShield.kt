@@ -9,6 +9,8 @@ object AdShield {
 
     private val whitelistedHosts = arrayOf(
         APP_HOST,
+        "127.0.0.1",
+        "localhost",
         "vidlink.pro",
         "vidsrc.to",
         "vidsrc.me",
