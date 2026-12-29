@@ -7,10 +7,37 @@ import java.io.ByteArrayInputStream
 object AdShield {
     const val APP_HOST = "dizifilm.averoncognis.workers.dev"
 
-    // Strict domain-only blocklist for known ad, popunder, adult/cam, and betting networks.
-    // Never interferes with video players, HLS/WASM streams, or rotating video CDNs.
+    // Core app, player, subtitle, and library hosts that must NEVER be blocked
+    private val whitelistedHosts = arrayOf(
+        APP_HOST,
+        "vidlink.pro",
+        "vidsrc.to",
+        "vidsrc.me",
+        "vidsrc.sh",
+        "vidnest.fun",
+        "vidapi.ru",
+        "vaplayer.ru",
+        "vidapi.cloud",
+        "stellarconductornexus.com",
+        "cdn.jsdelivr.net",
+        "cdnjs.cloudflare.com",
+        "code.jquery.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "image.tmdb.org",
+        "api.themoviedb.org",
+        "m.media-amazon.com",
+        "images-na.ssl-images-amazon.com",
+        "rest.opensubtitles.org",
+        "opensubtitles-v3.strem.io",
+        "v3-cinemeta.strem.io",
+        "cdn.jwplayer.com",
+        "www.gstatic.com"
+    )
+
+    // Known ad, popunder, clickjacking, adult/cam, and gambling/betting domains
     private val blockedDomains = arrayOf(
-        // Popunder & Ad Networks
+        // Popunder, Clickjacking & Ad Networks
         "popads.net", "popcash.net", "propellerads.com", "monetag.com", "adsterra.com",
         "hilltopads.net", "hilltopads.com", "clickadu.com", "clickadilla.com", "adcash.com",
         "admaven.com", "acscdn.com", "onclkds.com", "highperformanceformat.com",
@@ -21,8 +48,14 @@ object AdShield {
         "galaksion.com", "evadav.com", "richpush.co", "zeropark.com", "bidgear.com",
         "adnxs.com", "adsrvr.org", "pubmatic.com", "rubiconproject.com", "openx.net",
         "criteo.com", "criteo.net", "casalemedia.com", "sharethrough.com", "smartadserver.com",
-        "amazon-adsystem.com", "an.yandex.ru", "wpadmngr.com", "betterbanner.org",
-        "popmyads.com", "alchemmauls.com", "tagivi.com", "llvpn.com", "parklogic.com",
+        "amazon-adsystem.com", "an.yandex.ru", "mc.yandex.ru", "scorecardresearch.com",
+        "quantserve.com", "bidswitch.net", "pushwoosh.com", "onesignal.com", "vdo.ai",
+        "spotxchange.com", "springserve.com", "lkqd.net", "vidazoo.com", "connatix.com",
+        "wpadmngr.com", "betterbanner.org", "popmyads.com", "alchemmauls.com", "tagivi.com",
+        "llvpn.com", "parklogic.com", "a-ads.com", "coinzilla.com", "bitmedia.io",
+        "crwdcntrl.net", "bttrack.com", "cintnetworks.com", "turn.com", "dtssrv.com",
+        "dtscout.com", "dtsedge.com", "agkn.com", "lijit.com", "ezoicanalytics.com",
+        "gatekeeperconsent.com",
 
         // Adult / Explicit / Cam Ad Networks & Sites
         "exoclick.com", "exosrv.com", "realsrv.com", "tsyndicate.com", "magsrv.com",
@@ -39,6 +72,23 @@ object AdShield {
         "bet365.com", "pin-up.bet", "parimatch.com", "roobet.com", "bc.game", "stake.com"
     )
 
+    private val blockedHostKeywords = arrayOf(
+        "porn", "xxx", "hentai", "escort", "sexcam", "livecam", "webcam", "nsfw",
+        "milf", "hookup", "erotic", "adultad", "camgirl", "stripchat", "chaturbate",
+        "bongacams", "jerkmate", "popunder", "popads", "adserver", "adnetwork",
+        "clicktracker", "casino", "jackpot", "roulette", "sportsbook", "bahis",
+        "kumar", "1xbet", "mostbet", "melbet", "pinup"
+    )
+
+    private val blockedPathPatterns = arrayOf(
+        "/popunder", "/adserver", "/vast.xml", "/vpaid", "/preroll", "/midroll",
+        "/pagead/", "/pop.js", "/popup.js", "/clicktracker", "/adframe", "/adbanner"
+    )
+
+    private val mediaExtensions = arrayOf(
+        ".m3u8", ".mp4", ".ts", ".m4s", ".vtt", ".srt", ".wasm", ".key", ".mpd", ".woff", ".woff2"
+    )
+
     fun shouldBlockUri(uri: Uri?): Boolean {
         if (uri == null) return false
         val scheme = uri.scheme?.lowercase() ?: return false
@@ -47,10 +97,28 @@ object AdShield {
         }
 
         val host = uri.host?.lowercase() ?: return false
-        if (host.isEmpty() || host == APP_HOST) return false
+        if (host.isEmpty()) return false
+
+        for (allowed in whitelistedHosts) {
+            if (host == allowed || host.endsWith(".$allowed")) return false
+        }
 
         for (blocked in blockedDomains) {
             if (host == blocked || host.endsWith(".$blocked")) return true
+        }
+
+        for (kw in blockedHostKeywords) {
+            if (host.contains(kw)) return true
+        }
+
+        val path = uri.path?.lowercase() ?: ""
+        for (ext in mediaExtensions) {
+            if (path.endsWith(ext)) return false
+        }
+
+        val pathAndQuery = path + "?" + (uri.query?.lowercase() ?: "")
+        for (pattern in blockedPathPatterns) {
+            if (pathAndQuery.contains(pattern)) return true
         }
 
         return false
