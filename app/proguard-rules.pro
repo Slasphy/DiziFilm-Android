@@ -8,3 +8,7 @@
     public static int e(...);
 }
 -keep class app.dizifilm.player.MainActivity { *; }
+-keep class app.dizifilm.player.MainActivity$NativeBridge { *; }
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
