@@ -46,7 +46,7 @@ jobs:
 
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
           ALIGNED_APK="DiziFilm-aligned.apk"
-          SIGNED_APK="DiziFilm-v1.0.7.apk"
+          SIGNED_APK="DiziFilm-v1.0.8.apk"
 
           "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" sign \
@@ -64,17 +64,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DiziFilm-APK
-          path: DiziFilm-v1.0.7.apk
+          path: DiziFilm-v1.0.8.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.7"
+          TAG="v1.0.8"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" DiziFilm-v1.0.7.apk --clobber
+            gh release upload "$TAG" DiziFilm-v1.0.8.apk --clobber
           else
-            gh release create "$TAG" DiziFilm-v1.0.7.apk \
-              --title "DiziFilm v1.0.7" \
-              --notes "DiziFilm v1.0.7 — Güçlendirilmiş Reklam, Tıklama (Clickjacking), Yönlendirme ve Müstehcen İçerik Kalkanı (oynatıcı akışlarına dokunmadan), TMDB destekli VidLink HD / VidSrc TO / VidNest HD / VidSrc / VidAPI oynatıcıları, Yakında bölüm etiketleri."
+            gh release create "$TAG" DiziFilm-v1.0.8.apk \
+              --title "DiziFilm v1.0.8" \
+              --notes "DiziFilm v1.0.8 — Döner sahte para/vignette reklam betiği (Monetag/PropellerAds yapısal desen algılayıcı) ve #dontfoid tam ekran tıklama tuzağı engelleme, sıfır oynatıcı etkisi."
           fi

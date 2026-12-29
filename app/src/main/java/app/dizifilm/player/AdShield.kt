@@ -7,7 +7,6 @@ import java.io.ByteArrayInputStream
 object AdShield {
     const val APP_HOST = "dizifilm.averoncognis.workers.dev"
 
-    // Core app, player, subtitle, and library hosts that must NEVER be blocked
     private val whitelistedHosts = arrayOf(
         APP_HOST,
         "vidlink.pro",
@@ -22,6 +21,7 @@ object AdShield {
         "cdn.jsdelivr.net",
         "cdnjs.cloudflare.com",
         "code.jquery.com",
+        "ajax.googleapis.com",
         "fonts.googleapis.com",
         "fonts.gstatic.com",
         "image.tmdb.org",
@@ -32,11 +32,17 @@ object AdShield {
         "opensubtitles-v3.strem.io",
         "v3-cinemeta.strem.io",
         "cdn.jwplayer.com",
-        "www.gstatic.com"
+        "www.gstatic.com",
+        "challenges.cloudflare.com"
     )
 
-    // Known ad, popunder, clickjacking, adult/cam, and gambling/betting domains
     private val blockedDomains = arrayOf(
+        // Rotating Scam Interstitial / Vignette / Tracker Domains
+        "createlouisville.org", "verdedot.com", "mrktmtrcs.net", "dtscdn.com",
+        "rqtrk.eu", "usrpubtrck.com", "onaudience.com", "nresystems.com",
+        "newshinyd.com", "interlinecustomroofingllc.com", "weekendwoodworkingprojects.com",
+        "yamaexchange.com", "histats.com", "amung.us",
+
         // Popunder, Clickjacking & Ad Networks
         "popads.net", "popcash.net", "propellerads.com", "monetag.com", "adsterra.com",
         "hilltopads.net", "hilltopads.com", "clickadu.com", "clickadilla.com", "adcash.com",
@@ -80,9 +86,15 @@ object AdShield {
         "kumar", "1xbet", "mostbet", "melbet", "pinup"
     )
 
+    private val rotatingInterstitialRegex = Regex(
+        "^/(?:\\d{1,3}/[a-f0-9]{16,40}|\\d{1,2}|[a-z]{1,2}/[a-f0-9]{24,40})$",
+        RegexOption.IGNORE_CASE
+    )
+
     private val blockedPathPatterns = arrayOf(
         "/popunder", "/adserver", "/vast.xml", "/vpaid", "/preroll", "/midroll",
-        "/pagead/", "/pop.js", "/popup.js", "/clicktracker", "/adframe", "/adbanner"
+        "/pagead/", "/pop.js", "/popup.js", "/clicktracker", "/adframe", "/adbanner",
+        "/dontfoid", "/vignette"
     )
 
     private val mediaExtensions = arrayOf(
@@ -115,6 +127,8 @@ object AdShield {
         for (ext in mediaExtensions) {
             if (path.endsWith(ext)) return false
         }
+
+        if (rotatingInterstitialRegex.matches(path)) return true
 
         val pathAndQuery = path + "?" + (uri.query?.lowercase() ?: "")
         for (pattern in blockedPathPatterns) {
